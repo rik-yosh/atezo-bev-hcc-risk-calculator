@@ -42,9 +42,11 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 68px) 80px
 h1 { margin: 0; font-size: clamp(34px, 5vw, 56px); font-weight: 500; line-height: 1.16; }
 .intro > p:last-child { max-width: 700px; margin: 18px 0 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
 h2 { margin: 0; font-size: 22px; font-weight: 600; }
-.input-section, .result-section, .visual-section, .what-if-section { border-top: 1px solid var(--line); }
+.input-section, .result-section, .formula-section, .survival-section, .visual-section, .what-if-section { border-top: 1px solid var(--line); }
 .input-section { padding: 34px 0 40px; }
 .result-section { padding: 38px 0 44px; }
+.formula-section { padding: 42px 0 46px; }
+.survival-section { padding: 48px 0; display: grid; grid-template-columns: minmax(280px, .8fr) minmax(420px, 1.2fr); align-items: center; gap: 48px; }
 .visual-section { padding: 48px 0; display: grid; grid-template-columns: minmax(240px, .72fr) minmax(360px, 1.28fr); align-items: center; gap: 54px; }
 .what-if-section { padding: 46px 0 0; }
 .section-title { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 28px; }
@@ -57,6 +59,7 @@ h2 { margin: 0; font-size: 22px; font-weight: 600; }
 .field-label { min-height: 20px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 13px; font-weight: 700; }
 .field-label small { color: var(--muted); font-size: 10px; font-weight: 500; }
 .field-row input { width: 100%; margin: 11px 0 8px; padding: 5px 0 8px; border: 0; border-bottom: 2px solid var(--teal); border-radius: 0; outline: 0; background: transparent; color: var(--ink); font-size: 24px; font-weight: 500; }
+.field-row input[aria-invalid="true"] { border-bottom-color: #c37c00; background: linear-gradient(transparent 80%, rgba(255, 196, 76, .18) 80%); }
 .field-range { display: block; color: var(--muted); font-size: 10px; line-height: 1.45; }
 .form-actions { margin-top: 22px; display: flex; align-items: center; gap: 12px; }
 .primary-button, .reset-button { min-height: 44px; border-radius: 4px; cursor: pointer; }
@@ -78,22 +81,54 @@ h2 { margin: 0; font-size: 22px; font-weight: 600; }
 .supporting-scores dd { margin: 9px 0 0; font-size: 26px; font-weight: 600; }
 .risk-group[data-group="High risk"] { color: var(--coral); }
 .risk-group[data-group="Low risk"] { color: var(--teal-dark); }
+.formula-box { padding: 24px clamp(18px, 4vw, 40px); border-left: 5px solid var(--teal); background: var(--soft); text-align: center; }
+.math-expression { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.formula-name { color: var(--teal-dark); font-family: Georgia, "Times New Roman", serif; font-size: clamp(16px, 2vw, 22px); font-weight: 700; white-space: nowrap; }
+.formula-name span { margin-left: 5px; color: var(--ink); }
+.formula-box math { max-width: 100%; margin: 0; color: var(--ink); font-size: clamp(16px, 2vw, 22px); }
+.survival-copy h2 { margin-top: 8px; }
+.survival-copy > p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.group-summary { margin-top: 22px; padding: 16px 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.group-summary strong { font-size: 24px; }
+.group-summary strong.low { color: var(--teal-dark); }
+.group-summary strong.high { color: var(--coral); }
+.group-summary span { color: var(--muted); font-size: 11px; }
+.reference-note { font-size: 11px !important; }
+.survival-chart { width: 100%; max-width: 650px; justify-self: center; }
+.survival-chart svg { width: 100%; height: auto; display: block; }
+.km-grid { stroke: #e2e8e7; stroke-width: 1; }
+.km-line { fill: none; stroke-linejoin: round; }
+.km-low { stroke: var(--teal); stroke-width: 4; }
+.km-high { stroke: var(--coral); stroke-width: 4; }
+.km-comparison { stroke: #aab6b5; stroke-width: 2; stroke-dasharray: 6 5; }
+.risk-table-label { fill: var(--muted); font-size: 10px; }
+.risk-table-value { fill: var(--ink); font-size: 11px; font-weight: 600; }
 .visual-copy { align-self: center; }
 .visual-copy h2 { margin-top: 8px; font-size: 26px; }
 .legend-key { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: var(--muted); font-size: 11px; }
 .visual-copy .legend-key { margin-top: 24px; }
+.radar-help { margin-top: 20px; padding: 13px 15px; border-left: 3px solid var(--teal); background: var(--teal-pale); }
+.radar-help strong, .radar-help span { display: block; }
+.radar-help strong { margin-bottom: 5px; font-size: 12px; }
+.radar-help span { color: var(--muted); font-size: 11px; line-height: 1.65; }
 .legend-key i { width: 18px; height: 3px; display: inline-block; }
-.patient-key { background: var(--coral); }
-.reference-key { border-top: 2px dashed #7f8b8d; }
+.positive-key { background: var(--coral); }
+.negative-key { background: var(--blue); }
+.zero-key { border-top: 2px dashed #6f7f80; }
 .curve-key { background: var(--blue); }
 .current-key { background: var(--coral); }
 .radar-wrap { width: min(100%, 560px); justify-self: center; }
 .radar-wrap svg, .mini-chart svg { width: 100%; height: auto; display: block; }
 .radar-ring { fill: none; stroke: #cad7d5; stroke-width: 1; }
-.reference-ring { stroke: #7f8b8d; stroke-dasharray: 5 4; stroke-width: 1.5; }
+.zero-ring { stroke: #6f7f80; stroke-dasharray: 5 4; stroke-width: 1.6; }
 .radar-axis { stroke: #dbe4e3; stroke-width: 1; }
-.radar-patient { fill: rgba(226, 85, 79, .15); stroke: var(--coral); stroke-width: 3; }
+.radar-patient { fill: rgba(0, 140, 134, .1); stroke: #6a8f8c; stroke-width: 1.5; }
+.contribution-line { stroke-width: 5; stroke-linecap: round; }
+.contribution-positive { fill: var(--coral); stroke: var(--coral); }
+.contribution-negative { fill: var(--blue); stroke: var(--blue); }
+.radar-point { stroke-width: 2; }
 .radar-label { fill: var(--ink); font-size: 14px; font-weight: 600; }
+.radar-value { fill: var(--muted); font-size: 10px; }
 .what-if-section .section-title { align-items: flex-end; }
 .what-if-section .section-title .legend-key { margin-left: auto; }
 .what-if-grid { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
@@ -114,6 +149,7 @@ footer strong { color: white; white-space: nowrap; }
   .input-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .score-summary { grid-template-columns: 1fr; }
   .supporting-scores { border-top: 1px solid var(--line); border-left: 0; }
+  .survival-section { grid-template-columns: 1fr 1.25fr; gap: 26px; }
   .visual-section { grid-template-columns: 1fr 1.3fr; gap: 25px; }
   .what-if-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
 }
@@ -138,10 +174,16 @@ footer strong { color: white; white-space: nowrap; }
   .supporting-scores div { padding: 15px 22px; border-top: 1px solid var(--line); border-left: 0; flex-direction: row; align-items: center; justify-content: space-between; }
   .supporting-scores div:first-child { border-top: 0; }
   .supporting-scores dd { margin: 0; font-size: 21px; }
+  .math-expression { align-items: center; flex-direction: column; gap: 8px; }
+  .formula-name { font-size: 15px; }
+  .formula-name span { display: block; margin: 4px 0 0; }
+  .formula-box math { font-size: 13px; }
+  .survival-section { grid-template-columns: 1fr; gap: 18px; }
   .visual-section { grid-template-columns: 1fr; gap: 14px; }
   .visual-copy h2 { font-size: 22px; }
   .visual-copy .legend-key { margin-top: 16px; }
   .radar-label { font-size: 12px; }
+  .radar-value { font-size: 9px; }
   .what-if-section .section-title { align-items: flex-start; flex-wrap: wrap; }
   .what-if-section .section-title .legend-key { width: 100%; margin-left: 30px; }
   .what-if-grid { grid-template-columns: 1fr; }
@@ -152,4 +194,9 @@ footer strong { color: white; white-space: nowrap; }
   .input-fields { grid-template-columns: 1fr; }
   .form-actions { display: grid; grid-template-columns: 1fr; }
   .primary-button, .reset-button { width: 100%; }
+  .formula-box { padding-left: 8px; padding-right: 8px; }
+  .math-expression { align-items: center; flex-direction: column; gap: 8px; }
+  .formula-name { font-size: 15px; }
+  .formula-name span { display: block; margin: 4px 0 0; }
+  .formula-box math { font-size: 13px; }
 }

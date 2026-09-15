@@ -2,28 +2,27 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="固定PCA-PySRサロゲートモデルによるHCC予後研究用計算ツール">
-  <title>HCC PySR Risk Calculator — Alpha</title>
+  <meta name="description" content="アテゾリズマブ＋ベバシズマブ治療を受けたHCC患者の固定PCA-PySR予後研究用計算ツール">
+  <title>Atezo/Bev HCC Risk Calculator</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="HCC PySR calculator top">
+    <a class="brand" href="#top" aria-label="Atezo/Bev HCC Risk Calculator top">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span><strong>HCC PySR</strong><small>Prognostic research calculator</small></span>
+      <span><strong>Atezo/Bev HCC Risk Calculator</strong><small>PCA-symbolic regression surrogate</small></span>
     </a>
-    <span class="research-label">ALPHA / RESEARCH USE ONLY</span>
+    <span class="research-label">ALPHA · RESEARCH USE ONLY</span>
   </header>
 
   <main id="top">
     <section class="intro">
       <p class="kicker">PCA-symbolic regression surrogate</p>
-      <h1>5年予後リスク計算（アルファ版）</h1>
-      <p>治療開始前の5項目を入力すると、固定済みモデルによる5年累積ハザードと患者別プロフィールを表示します。</p>
+      <h1>Atezo/Bev HCC<br>RISK CALCULATOR</h1>
+      <p>アテゾリズマブ＋ベバシズマブ治療開始前の5項目を入力すると、固定済みモデルによる5年イベント発生確率と患者別プロフィールを表示します。</p>
     </section>
 
     <section class="input-section" aria-labelledby="input-title">
@@ -55,31 +54,77 @@
       </div>
       <div class="score-summary">
         <div class="main-score">
-          <span>5年累積ハザード</span>
-          <strong id="hazard-value">-</strong>
-          <small>Cumulative hazard at 5 years</small>
+          <span>5年イベント発生確率</span>
+          <strong id="risk-value">-</strong>
+          <small>死亡イベントが5年以内に発生するモデル推定確率</small>
         </div>
         <dl class="supporting-scores">
-          <div><dt>5年イベント確率</dt><dd id="risk-value">-</dd></div>
-          <div><dt>PySR eta</dt><dd id="eta-value">-</dd></div>
-          <div><dt>リスク群</dt><dd id="group-value" class="risk-group">-</dd></div>
+          <div><dt>5年生存確率</dt><dd id="survival-value">-</dd></div>
+          <div><dt>スコア</dt><dd id="eta-value">-</dd></div>
+          <div><dt>予後分類</dt><dd id="group-value" class="risk-group">-</dd></div>
         </dl>
       </div>
     </section>
 
+    <section class="formula-section" aria-labelledby="formula-title">
+      <div class="section-title">
+        <span class="step-number">03</span>
+        <div>
+          <h2 id="formula-title">計算式</h2>
+          <p>AFP、DCP、NLRは値の偏りを抑えるため、1を加えて自然対数変換しています。</p>
+        </div>
+      </div>
+      <div class="formula-box">
+        <div class="math-expression">
+          <div class="formula-name">Atezo/Bev HCC Score <span>=</span></div>
+          <math display="block" aria-label="Atezo Bev HCC Score calculation formula">
+            <mtable columnalign="left">
+              <mtr><mtd>
+                <mn>5.835</mn>
+                <mo>−</mo><mn>0.0575</mn><mo>×</mo><mi>GNRI</mi>
+                <mo>+</mo><mn>0.6673</mn><mo>×</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>NLR</mi><mo>)</mo>
+              </mtd></mtr>
+              <mtr><mtd>
+                <mo>+</mo><mn>0.1373</mn><mo>×</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>AFP</mi><mo>)</mo>
+                <mo>+</mo><mn>1.3513</mn><mo>×</mo><mi>ALBI</mi>
+              </mtd></mtr>
+              <mtr><mtd>
+                <mo>+</mo><mn>0.1773</mn><mo>×</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>DCP</mi><mo>)</mo>
+              </mtd></mtr>
+            </mtable>
+          </math>
+        </div>
+      </div>
+    </section>
+
+    <section class="survival-section" aria-labelledby="survival-title">
+      <div class="survival-copy">
+        <span class="step-number">04</span>
+        <h2 id="survival-title">同じ予後群の実測生存曲線</h2>
+        <p id="survival-explanation">LOCO-CVで同じ群に分類された症例の生存経過を表示します。</p>
+        <div id="survival-group-summary" class="group-summary"></div>
+        <p class="reference-note">これは個人の予測生存曲線ではなく、開発コホート932例を施設単位のLOCO-CVで評価し、同じ群に分類された症例をpoolingしたKaplan–Meier曲線です。薄い線はもう一方の群を比較のために示します。</p>
+      </div>
+      <div id="survival-chart" class="survival-chart"></div>
+    </section>
+
     <section class="visual-section" aria-labelledby="radar-title">
       <div class="visual-copy">
-        <span class="step-number">03</span>
-        <h2 id="radar-title">患者プロフィール</h2>
-        <p>各項目を開発コホート内のリスク方向パーセンタイルで表示します。外側ほどモデル上の高リスク方向です。</p>
-        <div class="legend-key"><i class="patient-key"></i>今回の症例 <i class="reference-key"></i>開発コホート中央値</div>
+        <span class="step-number">05</span>
+        <h2 id="radar-title">項目別スコア寄与度</h2>
+        <p>各項目が今回のスコアを平均的な症例よりどの程度上げた、または下げたかを示します。軸名の下には実測値とスコアへの寄与量を表示します。</p>
+        <div class="radar-help">
+          <strong>寄与度の計算</strong>
+          <span>各変数について「式の係数 ×（変換後の実測値 − 開発コホート平均）」を計算します。正の値はスコアを上げ、負の値はスコアを下げる方向です。これは因果的な治療効果ではありません。</span>
+        </div>
+        <div class="legend-key"><i class="positive-key"></i>スコアを上げる <i class="negative-key"></i>スコアを下げる <i class="zero-key"></i>寄与0</div>
       </div>
       <div id="radar-chart" class="radar-wrap"></div>
     </section>
 
     <section class="what-if-section" aria-labelledby="what-if-title">
       <div class="section-title">
-        <span class="step-number">04</span>
+        <span class="step-number">06</span>
         <div>
           <h2 id="what-if-title">What-if分析</h2>
           <p>他の4項目を固定し、1項目だけを変えたときの5年イベント確率です。</p>
@@ -95,6 +140,6 @@
     <strong>Research use only</strong>
     <span>本ツールは研究用の予後予測モデルです。診断・治療方針の決定には使用しないでください。</span>
   </footer>
-  <script type="module" src="app.js"></script>
+  <script defer src="app.js"></script>
 </body>
 </html>
