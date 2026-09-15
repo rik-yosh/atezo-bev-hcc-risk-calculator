@@ -1,0 +1,8 @@
+{
+  "name": "hcc-pysr-risk-explorer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node model.test.mjs"
+  }
+}

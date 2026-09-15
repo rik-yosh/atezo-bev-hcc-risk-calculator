@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="固定PCA-PySRサロゲートモデルによるHCC予後研究用計算ツール">
+  <title>HCC PySR Risk Calculator — Alpha</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="HCC PySR calculator top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span><strong>HCC PySR</strong><small>Prognostic research calculator</small></span>
+    </a>
+    <span class="research-label">ALPHA / RESEARCH USE ONLY</span>
+  </header>
+
+  <main id="top">
+    <section class="intro">
+      <p class="kicker">PCA-symbolic regression surrogate</p>
+      <h1>5年予後リスク計算（アルファ版）</h1>
+      <p>治療開始前の5項目を入力すると、固定済みモデルによる5年累積ハザードと患者別プロフィールを表示します。</p>
+    </section>
+
+    <section class="input-section" aria-labelledby="input-title">
+      <div class="section-title">
+        <span class="step-number">01</span>
+        <div>
+          <h2 id="input-title">患者データを入力</h2>
+          <p>各欄をクリックして数値を入力してください。初期値は開発コホート中央値です。</p>
+        </div>
+      </div>
+      <form id="patient-form" novalidate>
+        <div id="input-fields" class="input-fields"></div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">予測を更新</button>
+          <button id="reset-button" class="reset-button" type="button" title="開発コホート中央値へ戻す"><span aria-hidden="true">↺</span> 中央値に戻す</button>
+          <span class="privacy-note">入力値は端末内だけで計算され、送信・保存されません。</span>
+        </div>
+      </form>
+      <div id="range-warning" class="warning" role="status" hidden></div>
+    </section>
+
+    <section class="result-section" aria-labelledby="result-title" aria-live="polite">
+      <div class="section-title">
+        <span class="step-number">02</span>
+        <div>
+          <h2 id="result-title">予測結果</h2>
+          <p>固定したPySR式をCoxベースライン生存関数で較正した結果です。</p>
+        </div>
+      </div>
+      <div class="score-summary">
+        <div class="main-score">
+          <span>5年累積ハザード</span>
+          <strong id="hazard-value">-</strong>
+          <small>Cumulative hazard at 5 years</small>
+        </div>
+        <dl class="supporting-scores">
+          <div><dt>5年イベント確率</dt><dd id="risk-value">-</dd></div>
+          <div><dt>PySR eta</dt><dd id="eta-value">-</dd></div>
+          <div><dt>リスク群</dt><dd id="group-value" class="risk-group">-</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="visual-section" aria-labelledby="radar-title">
+      <div class="visual-copy">
+        <span class="step-number">03</span>
+        <h2 id="radar-title">患者プロフィール</h2>
+        <p>各項目を開発コホート内のリスク方向パーセンタイルで表示します。外側ほどモデル上の高リスク方向です。</p>
+        <div class="legend-key"><i class="patient-key"></i>今回の症例 <i class="reference-key"></i>開発コホート中央値</div>
+      </div>
+      <div id="radar-chart" class="radar-wrap"></div>
+    </section>
+
+    <section class="what-if-section" aria-labelledby="what-if-title">
+      <div class="section-title">
+        <span class="step-number">04</span>
+        <div>
+          <h2 id="what-if-title">What-if分析</h2>
+          <p>他の4項目を固定し、1項目だけを変えたときの5年イベント確率です。</p>
+        </div>
+        <div class="legend-key"><i class="curve-key"></i>予測曲線 <i class="current-key"></i>現在値</div>
+      </div>
+      <div id="what-if-grid" class="what-if-grid"></div>
+      <p class="method-note">表示範囲は開発コホートの5-95%です。この分析は因果的な治療効果を示すものではありません。</p>
+    </section>
+  </main>
+
+  <footer>
+    <strong>Research use only</strong>
+    <span>本ツールは研究用の予後予測モデルです。診断・治療方針の決定には使用しないでください。</span>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
