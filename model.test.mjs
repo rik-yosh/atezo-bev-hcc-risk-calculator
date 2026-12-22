@@ -1,29 +1,18 @@
-import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { MODEL, calculateEta, calculatePrediction, classifyGroup, whatIfSeries } from "./docs/model.js";
+import { readFileSync } from "node:fs";
+import { preprocess, pysrEta, survival, validateBundle } from "./docs/model-engine.js";
+import { kernelShap } from "./docs/kernel-shap.js";
 
-const medians = Object.fromEntries(MODEL.features.map(feature => [feature.key, feature.median]));
-const eta = calculateEta(medians);
-assert.ok(Number.isFinite(eta));
-const prediction = calculatePrediction(medians);
-assert.ok(prediction.cumulativeHazard18m > 0);
-assert.ok(prediction.eventRisk18m > 0 && prediction.eventRisk18m < 1);
-assert.equal(classifyGroup(-3), "Low");
-assert.equal(classifyGroup(3), "High");
-
-for (const feature of MODEL.features) {
-  const series = whatIfSeries(medians, feature);
-  assert.equal(series.length, 70);
-  assert.ok(series.every(point => Number.isFinite(point.value) && Number.isFinite(point.risk)));
-  const direction = feature.coefficient > 0 ? 1 : -1;
-  assert.ok(direction * (series.at(-1).risk - series[0].risk) >= 0);
+const bundle = validateBundle(JSON.parse(readFileSync(new URL("./docs/model-bundle.json", import.meta.url), "utf8")));
+const score = (albi, nlr, afp) => 1.41 * albi + 1.46 * Math.log1p(nlr) + 0.205 * Math.log1p(afp) - 0.12;
+const day18 = 18 * 365.25 / 12;
+for (const albi of [-3.5, -2.45, -1.6]) for (const nlr of [0.5, 2.6, 20]) for (const afp of [1, 20, 100000]) {
+  const x = preprocess(bundle, { ALBI_score00W: albi, N_L_ratio00W: nlr, AFP00W: afp });
+  const eta = score(albi, nlr, afp);
+  assert.ok(Math.abs(pysrEta(bundle, x) - eta) < 1e-9);
+  const risk = 1 - 0.65586 ** Math.exp(bundle.pysr.coefficient * (eta - bundle.pysr.meanEta));
+  assert.ok(Math.abs(1 - survival(bundle, "pysr", x, day18) - risk) < 1e-6);
+  const e = kernelShap(v => 1 - survival(bundle, "pysr", v, day18), x, bundle.background);
+  assert.ok(Math.abs(e.baseValue + e.values.reduce((a, b) => a + b, 0) - e.prediction) < 1e-9);
 }
-
-assert.equal(classifyGroup(-0.5), "Mid");
-
-// The browser copy (app.js) must hold the same model as model.js.
-const appSource = readFileSync(new URL("./docs/app.js", import.meta.url), "utf8");
-const appModel = new Function(appSource.match(/const MODEL = \{[\s\S]*?\n\};/)[0] + " return MODEL;")();
-assert.deepEqual(appModel, MODEL);
-
-console.log(JSON.stringify({ eta, cumulativeHazard18m: prediction.cumulativeHazard18m, eventRisk18m: prediction.eventRisk18m, riskGroup: prediction.riskGroup }, null, 2));
+console.log("ok");
