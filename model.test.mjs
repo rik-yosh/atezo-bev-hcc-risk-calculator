@@ -1,14 +1,15 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { MODEL, calculateEta, calculatePrediction, classifyGmm, whatIfSeries } from "./docs/model.js";
+import { MODEL, calculateEta, calculatePrediction, classifyGroup, whatIfSeries } from "./docs/model.js";
 
 const medians = Object.fromEntries(MODEL.features.map(feature => [feature.key, feature.median]));
 const eta = calculateEta(medians);
 assert.ok(Number.isFinite(eta));
 const prediction = calculatePrediction(medians);
-assert.ok(prediction.cumulativeHazard5y > 0);
-assert.ok(prediction.eventRisk5y > 0 && prediction.eventRisk5y < 1);
-assert.equal(classifyGmm(-3), "Low risk");
-assert.equal(classifyGmm(3), "High risk");
+assert.ok(prediction.cumulativeHazard18m > 0);
+assert.ok(prediction.eventRisk18m > 0 && prediction.eventRisk18m < 1);
+assert.equal(classifyGroup(-3), "Low");
+assert.equal(classifyGroup(3), "High");
 
 for (const feature of MODEL.features) {
   const series = whatIfSeries(medians, feature);
@@ -18,4 +19,11 @@ for (const feature of MODEL.features) {
   assert.ok(direction * (series.at(-1).risk - series[0].risk) >= 0);
 }
 
-console.log(JSON.stringify({ eta, cumulativeHazard5y: prediction.cumulativeHazard5y, eventRisk5y: prediction.eventRisk5y, riskGroup: prediction.riskGroup }, null, 2));
+assert.equal(classifyGroup(-0.5), "Mid");
+
+// The browser copy (app.js) must hold the same model as model.js.
+const appSource = readFileSync(new URL("./docs/app.js", import.meta.url), "utf8");
+const appModel = new Function(appSource.match(/const MODEL = \{[\s\S]*?\n\};/)[0] + " return MODEL;")();
+assert.deepEqual(appModel, MODEL);
+
+console.log(JSON.stringify({ eta, cumulativeHazard18m: prediction.cumulativeHazard18m, eventRisk18m: prediction.eventRisk18m, riskGroup: prediction.riskGroup }, null, 2));
