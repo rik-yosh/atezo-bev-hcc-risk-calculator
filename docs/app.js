@@ -1,37 +1,26 @@
 // Browser-ready copy of the fixed model in model.js so index.html also works via file://.
 const MODEL = {
-  intercept: 5.83465887140327,
-  coxCoefficient: 0.3486055094307508,
-  meanEta: -0.7441971,
-  baselineSurvival5y: 0.23015667187363226,
+  name: "ANAFITY score",
+  intercept: -0.12,
+  coxCoefficient: 0.4182090953079848,
+  meanEta: -0.793281225654703,
+  baselineSurvival18m: 0.65586,
+  cutLowMid: -0.8958090485639224,
+  cutMidHigh: 0.221977001788902,
   features: [
-    { key: "GNRI", label: "GNRI", unit: "", coefficient: -0.0574756708266635, log1p: false, median: 100.8083969, meanTransformed: 100.72299057226395, q01: 80.474536915, q05: 85.03056771, q25: 94.289336795, q50: 100.8083969, q75: 106.9159115, q95: 116.25845455, q99: 122.04204461, min: 68.55728301, max: 144.6956468 },
-    { key: "NLR", label: "NLR", unit: "", coefficient: 0.667274417436076, log1p: true, median: 2.639066148, meanTransformed: 1.3229774006392507, q01: 0.71273199273, q05: 1.1062323329, q25: 1.89080097075, q50: 2.639066148, q75: 3.6967161465, q95: 6.6701353952, q99: 10.7729166643, min: 0.352112676, max: 28.33333333 },
-    { key: "AFP", label: "AFP", unit: "ng/mL", coefficient: 0.137339874251074, log1p: true, median: 20.1, meanTransformed: 4.142991139095704, q01: 1.3, q05: 2, q25: 4.9, q50: 20.1, q75: 426, q95: 28000.5, q99: 228736.13, min: 0.9, max: 656984 },
-    { key: "ALBI", label: "ALBI score", unit: "", coefficient: 1.35133311429705, log1p: false, median: -2.4456624375, meanTransformed: -2.4497456837607294, q01: -3.2924034695, q05: -3.1025245513, q25: -2.732642742, q50: -2.4456624375, q75: -2.16566850825, q95: -1.800183176, q99: -1.6408835116, min: -3.776222567, max: -1.491019955 },
-    { key: "DCP", label: "DCP", unit: "mAU/mL", coefficient: 0.177255032003549, log1p: true, median: 276.9, meanTransformed: 6.030300381524208, q01: 12, q05: 17, q25: 45.45, q50: 276.9, q75: 2597, q95: 38295.5, q99: 172120.04, min: 5, max: 3637900 }
-  ],
-  gmm: [
-    { label: "High risk", weight: 0.4106127875652352, mean: 0.35954264614835224, variance: 1.2741861896811901 },
-    { label: "Low risk", weight: 0.5893872124347649, mean: -1.5131477055625204, variance: 0.9186898705522643 }
+    { key: "ALBI", label: "ALBI score", unit: "", coefficient: 1.41, log1p: false, median: -2.4456624375, meanTransformed: -2.4497456837607294, q05: -3.1025245513, q50: -2.4456624375, q95: -1.800183176, min: -3.8, max: -1.5 },
+    { key: "NLR", label: "NLR", unit: "", coefficient: 1.46, log1p: true, median: 2.639066148, meanTransformed: 1.3229774006392507, q05: 1.1062323329, q50: 2.639066148, q95: 6.6701353952, min: 0.35, max: 28 },
+    { key: "AFP", label: "AFP", unit: "ng/mL", coefficient: 0.205, log1p: true, median: 20.1, meanTransformed: 4.142991139095704, q05: 2, q50: 20.1, q95: 28000.5, min: 0.9, max: 660000 }
   ]
 };
 
 const POOLED_SURVIVAL = {
-  "Low risk": {
-    label: "予後良好群",
-    n: 651,
-    events: 264,
-    atRisk: [651, 470, 241, 94],
-    survival: [1, .9985, .9985, .9922, .9906, .9793, .9728, .956, .9492, .9285, .9055, .8838, .8709, .8356, .8093, .7877, .7632, .7485, .7355, .7133, .6862, .6791, .6578, .6407, .6181, .5973, .5786, .5478, .5273, .5087, .4989, .4919, .481, .4656, .4614, .4527, .4434]
-  },
-  "High risk": {
-    label: "予後不良群",
-    n: 281,
-    events: 158,
-    atRisk: [281, 139, 58, 25],
-    survival: [1, .9929, .9713, .9383, .9197, .8732, .8368, .8077, .7864, .7436, .722, .6817, .6361, .6085, .5562, .5265, .5013, .4651, .4495, .4227, .4116, .3946, .3886, .3702, .3639, .3513, .3513, .3306, .3306, .3233, .3154, .3066, .3066, .3066, .288, .288, .277]
-  }
+  Low: { label: "Low（低リスク群）", n: 474, events: 172, atRisk: [474, 361, 196, 77],
+    survival: [1, .9979, .9979, .9936, .9914, .9848, .9759, .9645, .9552, .9364, .9268, .9073, .9024, .8774, .8597, .844, .822, .8049, .7932, .7754, .754, .738, .7121, .7021, .6817, .6535, .6318, .5934, .5775, .5565, .5432, .5383, .5334, .5177, .5177, .506, .4934] },
+  Mid: { label: "Mid（中リスク群）", n: 311, events: 165, atRisk: [311, 195, 77, 33],
+    survival: [1, .9968, .9935, .9739, .9739, .9498, .9427, .9177, .9067, .8732, .8352, .7965, .7653, .7255, .6642, .6299, .5951, .5774, .559, .5214, .4879, .4829, .473, .437, .4208, .4152, .4094, .3977, .3794, .3731, .3662, .3589, .3432, .3432, .3166, .3166, .3166] },
+  High: { label: "High（高リスク群）", n: 147, events: 85, atRisk: [147, 53, 26, 9],
+    survival: [1, .9932, .9587, .9234, .8872, .8199, .7647, .7232, .7063, .6633, .628, .5996, .5298, .4798, .4496, .4175, .4068, .3639, .3529, .3411, .3411, .3411, .3411, .3411, .3285, .3159, .3159, .2884, .2884, .2724, .2724, .2554, .2554, .2383, .2383, .2383, .2145] }
 };
 
 function transformValue(feature, value) {
@@ -45,23 +34,17 @@ function calculateEta(values) {
   );
 }
 
-function gaussianLogProbability(component, value) {
-  return Math.log(component.weight) - 0.5 * Math.log(2 * Math.PI * component.variance)
-    - ((value - component.mean) ** 2) / (2 * component.variance);
-}
-
-function classifyGmm(eta) {
-  return MODEL.gmm.reduce((best, component) =>
-    gaussianLogProbability(component, eta) > gaussianLogProbability(best, eta) ? component : best
-  ).label;
+function classifyGroup(eta) {
+  if (eta < MODEL.cutLowMid) return "Low";
+  return eta < MODEL.cutMidHigh ? "Mid" : "High";
 }
 
 function calculatePrediction(values) {
   const eta = calculateEta(values);
   const relativeHazard = Math.exp(MODEL.coxCoefficient * (eta - MODEL.meanEta));
-  const cumulativeHazard5y = -Math.log(MODEL.baselineSurvival5y) * relativeHazard;
-  const survival5y = Math.exp(-cumulativeHazard5y);
-  return { eta, cumulativeHazard5y, survival5y, eventRisk5y: 1 - survival5y, riskGroup: classifyGmm(eta) };
+  const cumulativeHazard18m = -Math.log(MODEL.baselineSurvival18m) * relativeHazard;
+  const survival18m = Math.exp(-cumulativeHazard18m);
+  return { eta, cumulativeHazard18m, survival18m, eventRisk18m: 1 - survival18m, riskGroup: classifyGroup(eta) };
 }
 
 function scoreContribution(feature, value) {
@@ -75,7 +58,7 @@ function whatIfSeries(values, feature, points = 70) {
     const value = logGrid
       ? Math.expm1(Math.log1p(feature.q05) + fraction * (Math.log1p(feature.q95) - Math.log1p(feature.q05)))
       : feature.q05 + fraction * (feature.q95 - feature.q05);
-    return { value, risk: calculatePrediction({ ...values, [feature.key]: value }).eventRisk5y };
+    return { value, risk: calculatePrediction({ ...values, [feature.key]: value }).eventRisk18m };
   });
 }
 
@@ -85,9 +68,8 @@ const fields = document.querySelector("#input-fields");
 const warning = document.querySelector("#range-warning");
 
 function numberFormat(value) {
-  if (Math.abs(value) >= 10000) return value.toExponential(2);
-  if (Math.abs(value) >= 100) return value.toLocaleString("en-US", { maximumFractionDigits: 1 });
-  return value.toLocaleString("en-US", { maximumFractionDigits: 3 });
+  if (Math.abs(value) >= 100) return value.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 
 function inputFormat(value) {
@@ -99,7 +81,7 @@ function createInputs() {
     <label class="field-row" for="${feature.key}">
       <span class="field-label"><span>${feature.label}</span>${feature.unit ? `<small>${feature.unit}</small>` : ""}</span>
       <input id="${feature.key}" name="${feature.key}" type="number" step="0.01" required ${feature.key === "ALBI" ? "" : 'min="0"'} value="${inputFormat(feature.median)}" inputmode="decimal" aria-describedby="${feature.key}-range">
-      <span id="${feature.key}-range" class="field-range">参考範囲 ${numberFormat(feature.q05)}–${numberFormat(feature.q95)}</span>
+      <span id="${feature.key}-range" class="field-range">参考範囲 ${numberFormat(feature.q05)} 〜 ${numberFormat(feature.q95)}</span>
     </label>
   `).join("");
 }
@@ -118,8 +100,8 @@ function renderRadar(values) {
   const host = document.querySelector("#radar-chart");
   host.innerHTML = "";
   const size = 420, center = size / 2, radius = 138;
-  const maxContribution = 2.6;
-  const svg = svgElement("svg", { viewBox: `0 0 ${size} ${size}`, role: "img", "aria-label": "Patient-specific score contribution radar chart" });
+  const maxContribution = 3;
+  const svg = svgElement("svg", { viewBox: `-90 0 ${size + 180} ${size - 60}`, role: "img", "aria-label": "Patient-specific score contribution radar chart" });
   const pointsAt = level => MODEL.features.map((_, index) => {
     const angle = -Math.PI / 2 + index * (2 * Math.PI / MODEL.features.length);
     return `${center + Math.cos(angle) * radius * level},${center + Math.sin(angle) * radius * level}`;
@@ -188,9 +170,13 @@ function renderSurvivalCurve(selectedGroup) {
     svg.append(label);
   });
 
-  const comparisonGroup = selectedGroup === "Low risk" ? "High risk" : "Low risk";
-  svg.append(svgElement("path", { d: stepPath(POOLED_SURVIVAL[comparisonGroup].survival, xScale, yScale), class: "km-line km-comparison" }));
-  svg.append(svgElement("path", { d: stepPath(POOLED_SURVIVAL[selectedGroup].survival, xScale, yScale), class: "km-line " + (selectedGroup === "High risk" ? "km-high" : "km-low") }));
+  Object.keys(POOLED_SURVIVAL).filter(name => name !== selectedGroup).forEach(name => {
+    svg.append(svgElement("path", { d: stepPath(POOLED_SURVIVAL[name].survival, xScale, yScale), class: "km-line km-comparison" }));
+    const label = svgElement("text", { x: width - margin.right, y: yScale(POOLED_SURVIVAL[name].survival[36]) + 16, class: "axis-label", "text-anchor": "end" });
+    label.textContent = name;
+    svg.append(label);
+  });
+  svg.append(svgElement("path", { d: stepPath(POOLED_SURVIVAL[selectedGroup].survival, xScale, yScale), class: "km-line " + "km-" + selectedGroup.toLowerCase() }));
 
   const xTitle = svgElement("text", { x: margin.left + innerWidth / 2, y: height - 59, class: "axis-title", "text-anchor": "middle" });
   xTitle.textContent = "治療開始からの期間（月）";
@@ -210,7 +196,7 @@ function renderSurvivalCurve(selectedGroup) {
   host.append(svg);
 
   const group = POOLED_SURVIVAL[selectedGroup];
-  const groupClass = selectedGroup === "High risk" ? "high" : "low";
+  const groupClass = selectedGroup.toLowerCase();
   document.querySelector("#survival-group-summary").innerHTML =
     '<strong class="' + groupClass + '">' + group.label + "</strong>" +
     "<span>LOCO-CV pooled: n = " + group.n + ", events = " + group.events +
@@ -223,7 +209,7 @@ function linePath(series, xScale, yScale) {
 
 function renderWhatIfChart(feature, values) {
   const series = whatIfSeries(values, feature);
-  const current = calculatePrediction(values).eventRisk5y;
+  const current = calculatePrediction(values).eventRisk18m;
   const width = 330, height = 220, margin = { top: 20, right: 15, bottom: 46, left: 48 };
   const innerWidth = width - margin.left - margin.right, innerHeight = height - margin.top - margin.bottom;
   const useLog = feature.log1p && feature.q95 / Math.max(feature.q05, 1e-9) > 30;
@@ -294,15 +280,15 @@ function update() {
     return false;
   }
   const prediction = calculatePrediction(values);
-  if (![prediction.eta, prediction.cumulativeHazard5y, prediction.survival5y, prediction.eventRisk5y].every(Number.isFinite)) {
+  if (![prediction.eta, prediction.cumulativeHazard18m, prediction.survival18m, prediction.eventRisk18m].every(Number.isFinite)) {
     clearResults("計算可能な範囲を超えています。入力値を確認してください。");
     return false;
   }
-  document.querySelector("#risk-value").textContent = `${(prediction.eventRisk5y * 100).toFixed(1)}%`;
-  document.querySelector("#survival-value").textContent = `${(prediction.survival5y * 100).toFixed(1)}%`;
+  document.querySelector("#risk-value").textContent = `${(prediction.eventRisk18m * 100).toFixed(1)}%`;
+  document.querySelector("#survival-value").textContent = `${(prediction.survival18m * 100).toFixed(1)}%`;
   document.querySelector("#eta-value").textContent = prediction.eta.toFixed(3);
   const group = document.querySelector("#group-value");
-  group.textContent = POOLED_SURVIVAL[prediction.riskGroup].label;
+  group.textContent = prediction.riskGroup;
   group.dataset.group = prediction.riskGroup;
   const outside = MODEL.features.filter(feature => values[feature.key] < feature.min || values[feature.key] > feature.max);
   MODEL.features.forEach(feature => {
@@ -311,7 +297,7 @@ function update() {
   warning.hidden = outside.length === 0;
   warning.innerHTML = outside.length
     ? "<strong>入力値を確認してください。</strong> 開発コホートの観測範囲外です: " +
-      outside.map(feature => feature.label + "（" + numberFormat(feature.min) + "–" + numberFormat(feature.max) + "）").join("、")
+      outside.map(feature => feature.label + "（" + numberFormat(feature.min) + " 〜 " + numberFormat(feature.max) + "）").join("、")
     : "";
   renderSurvivalCurve(prediction.riskGroup);
   renderRadar(values);
