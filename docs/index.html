@@ -1,142 +1,40 @@
 <!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="robots" content="noindex, nofollow, noarchive">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="アテゾリズマブ＋ベバシズマブ治療を受けたHCC患者の予後スコア（ANAFITY score）の研究用計算ツール">
-  <title>ANAFITY score</title>
-  <link rel="stylesheet" href="styles.css?v=20261222">
-</head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="ANAFITY score top">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span><strong>ANAFITY score</strong><small>Atezo/Bev HCC risk calculator</small></span>
-    </a>
-    <span class="research-label">ALPHA · RESEARCH USE ONLY</span>
-  </header>
-
-  <main id="top">
-    <section class="intro">
-      <p class="kicker" style="text-transform:none">ALBI–NLR–AFP In immunoTherapY</p>
-      <h1>ANAFITY score</h1>
-      <p>アテゾリズマブ＋ベバシズマブ治療開始前のALBI score・NLR・AFPを入力すると、ANAFITY score、リスク群、18か月以内の死亡リスクを表示します。</p>
-    </section>
-
-    <section class="input-section" aria-labelledby="input-title">
-      <div class="section-title">
-        <span class="step-number">01</span>
-        <div>
-          <h2 id="input-title">患者データを入力</h2>
-          <p>各欄をクリックして数値を入力してください。初期値は開発コホート中央値です。</p>
-        </div>
-      </div>
-      <form id="patient-form" novalidate>
-        <div id="input-fields" class="input-fields"></div>
-        <div class="form-actions">
-          <button class="primary-button" type="submit">予測を更新</button>
-          <button id="reset-button" class="reset-button" type="button" title="開発コホート中央値へ戻す"><span aria-hidden="true">↺</span> 中央値に戻す</button>
-          <span class="privacy-note">入力値は端末内だけで計算され、送信・保存されません。</span>
-        </div>
-      </form>
-      <div id="range-warning" class="warning" role="status" hidden></div>
-    </section>
-
-    <section class="result-section" aria-labelledby="result-title" aria-live="polite">
-      <div class="section-title">
-        <span class="step-number">02</span>
-        <div>
-          <h2 id="result-title">予測結果</h2>
-          <p>ANAFITY scoreと、Coxモデルで較正した18か月時点の予測です。スコアが高いほど、死亡リスクが高くなります。</p>
-        </div>
-      </div>
-      <div class="score-summary">
-        <div class="main-score">
-          <span>18か月以内の死亡リスク</span>
-          <strong id="risk-value">-</strong>
-          <small>治療開始から18か月以内に死亡するモデル推定確率</small>
-        </div>
-        <dl class="supporting-scores">
-          <div><dt>18か月生存確率</dt><dd id="survival-value">-</dd></div>
-          <div><dt>ANAFITY score</dt><dd id="eta-value">-</dd></div>
-          <div><dt>リスク群</dt><dd id="group-value" class="risk-group">-</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="formula-section" aria-labelledby="formula-title">
-      <div class="section-title">
-        <span class="step-number">03</span>
-        <div>
-          <h2 id="formula-title">計算式</h2>
-          <p>NLRとAFPは値の偏りを抑えるため、1を加えて自然対数変換しています。</p>
-        </div>
-      </div>
-      <div class="formula-box">
-        <div class="math-expression">
-          <div class="formula-name">ANAFITY score <span>=</span></div>
-          <math display="block" aria-label="ANAFITY score calculation formula">
-            <mtable columnalign="left">
-              <mtr><mtd>
-                <mn>1.41</mn><mo>×</mo><mi>ALBI</mi>
-                <mo>+</mo><mn>1.46</mn><mo>×</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>NLR</mi><mo>)</mo>
-              </mtd></mtr>
-              <mtr><mtd>
-                <mo>+</mo><mn>0.205</mn><mo>×</mo><mi>ln</mi><mo>(</mo><mn>1</mn><mo>+</mo><mi>AFP</mi><mo>)</mo>
-                <mo>−</mo><mn>0.12</mn>
-              </mtd></mtr>
-            </mtable>
-          </math>
-        </div>
-        <p class="cut-points">リスク群：Low ＜ −0.896 ≦ Mid ＜ 0.222 ≦ High</p>
-      </div>
-    </section>
-
-    <section class="survival-section" aria-labelledby="survival-title">
-      <div class="survival-copy">
-        <span class="step-number">04</span>
-        <h2 id="survival-title">同じリスク群の実測生存曲線</h2>
-        <p id="survival-explanation">LOCO-CVで同じ群に分類された症例の生存経過を表示します。</p>
-        <div id="survival-group-summary" class="group-summary"></div>
-        <p class="reference-note">これは個人の予測生存曲線ではなく、開発コホート932例を施設単位のLOCO-CVで評価し、同じ群に分類された症例をpoolingしたKaplan–Meier曲線です。薄い線はほかの2群を比較のために示します。</p>
-      </div>
-      <div id="survival-chart" class="survival-chart"></div>
-    </section>
-
-    <section class="visual-section" aria-labelledby="radar-title">
-      <div class="visual-copy">
-        <span class="step-number">05</span>
-        <h2 id="radar-title">項目別スコア寄与度</h2>
-        <p>各項目が今回のスコアを平均的な症例よりどの程度上げた、または下げたかを示します。軸名の下には実測値とスコアへの寄与量を表示します。</p>
-        <div class="radar-help">
-          <strong>寄与度の計算</strong>
-          <span>各変数について「式の係数 ×（変換後の実測値 − 開発コホート平均）」を計算します。正の値はスコアを上げ、負の値はスコアを下げる方向です。これは因果的な治療効果ではありません。</span>
-        </div>
-        <div class="legend-key"><i class="positive-key"></i>スコアを上げる <i class="negative-key"></i>スコアを下げる <i class="zero-key"></i>寄与0</div>
-      </div>
-      <div id="radar-chart" class="radar-wrap"></div>
-    </section>
-
-    <section class="what-if-section" aria-labelledby="what-if-title">
-      <div class="section-title">
-        <span class="step-number">06</span>
-        <div>
-          <h2 id="what-if-title">What-if分析</h2>
-          <p>他の2項目を固定し、1項目だけを変えたときの18か月以内の死亡リスクです。</p>
-        </div>
-        <div class="legend-key"><i class="curve-key"></i>予測曲線 <i class="current-key"></i>現在値</div>
-      </div>
-      <div id="what-if-grid" class="what-if-grid"></div>
-      <p class="method-note">表示範囲は開発コホートの5-95%です。この分析は因果的な治療効果を示すものではありません。</p>
-    </section>
-  </main>
-
-  <footer>
-    <strong>Research use only</strong>
-    <span>本ツールは研究用の予後予測モデルです。診断・治療方針の決定には使用しないでください。</span>
-  </footer>
-  <script defer src="app.js?v=20261222"></script>
-</body>
-</html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="description" content="アテゾリズマブ＋ベバシズマブ治療を受ける肝細胞癌の予後スコア（ANAFITY score）の研究用計算ツール"><title>ANAFITY score</title><link rel="stylesheet" href="styles.css?v=20261222b"><link rel="stylesheet" href="app4.css?v=20261222b"></head>
+<body><header><span class="brand">ANAFITY score</span><span>Research use only</span></header>
+<main><h1>ANAFITY score</h1><h2 id="model-title">ALBI–NLR–AFP In immunoTherapY</h2><p>アテゾリズマブ＋ベバシズマブ治療を受ける切除不能肝細胞癌の予後スコアです。スコアが高いほど、死亡リスクが高くなります。</p>
+<div id="status" class="notice" role="status">モデルを読み込んでいます。</div>
+<section aria-labelledby="input-title"><h2 id="input-title">01　患者データ</h2>
+<form id="patient-form" novalidate><fieldset disabled id="inputs">
+<div class="groups">
+ <div class="group"><h3>ALBI <output id="albi-out" class="calc"></output></h3>
+  <div class="switch" role="radiogroup" aria-label="ALBIの入力方法"><label><input type="radio" name="albi-mode" value="labs" checked> アルブミン・ビリルビン</label><label><input type="radio" name="albi-mode" value="direct"> ALBIを直接</label></div>
+  <div id="albi-labs" class="stack"><label class="field"><span>アルブミン (g/dL)</span><input type="number" step="any" min="0" id="alb"></label>
+  <label class="field"><span>総ビリルビン (mg/dL)</span><input type="number" step="any" min="0" id="tbil"></label></div>
+  <label class="field" id="albi-direct" hidden><span>ALBI score</span><input type="number" step="any" id="albi"></label>
+  <small class="warn" data-for="albi"></small>
+ </div>
+ <div class="group"><h3>NLR <output id="nlr-out" class="calc"></output></h3>
+  <div class="switch" role="radiogroup" aria-label="NLRの入力方法"><label><input type="radio" name="nlr-mode" value="counts" checked> 好中球・リンパ球</label><label><input type="radio" name="nlr-mode" value="direct"> NLRを直接</label></div>
+  <div id="nlr-counts" class="stack"><label class="field"><span>好中球（数 または %）</span><input type="number" step="any" min="0" id="neut"></label>
+  <label class="field"><span>リンパ球（同じ単位）</span><input type="number" step="any" min="0" id="lymph"></label></div>
+  <label class="field" id="nlr-direct" hidden><span>NLR</span><input type="number" step="any" min="0" id="nlr"></label>
+  <small class="warn" data-for="nlr"></small>
+ </div>
+ <div class="group"><h3>AFP</h3>
+  <label class="field"><span>AFP (ng/mL)</span><input type="number" step="any" min="0" id="afp"><small class="warn" data-for="afp"></small></label>
+ </div>
+</div>
+<div class="actions"><label>予測時点 <select id="horizon"><option value="6">6か月</option><option value="12">12か月</option><option value="18" selected>18か月</option><option value="24">24か月</option><option value="30">30か月</option><option value="36">36か月</option></select></label><button type="button" id="reset" class="secondary">クリア</button></div>
+</fieldset></form>
+<p class="muted">未入力の項目は、開発データの中央値で計算します。入力は端末の中だけで計算します。</p></section>
+<section id="results" hidden>
+<div class="scores"><div><p>ANAFITY score</p><strong id="score"></strong></div><div><p id="risk-label"></p><strong id="risk"></strong></div><div><p>生存確率</p><strong id="survival"></strong></div><div id="group-box"><p>リスク群</p><strong id="group"></strong></div></div>
+<p class="muted" id="group-note"></p>
+<h2>02　各項目の寄与</h2>
+<p class="notice" id="base-note"></p>
+<div class="pair"><div id="radar"></div><div id="waterfall"></div></div>
+<p><span class="positive">■ リスクを上げる</span>　<span class="negative">■ リスクを下げる</span>　<small>単位：％ポイント。予測の説明で、因果効果ではありません。</small></p>
+<details id="formula-block"><summary>計算式</summary><pre id="formula"></pre></details>
+<h2>03　予測生存曲線</h2><div id="curve" class="curve"></div>
+</section>
+</main><footer>Research use only · 研究用の予後予測モデルです。診断・治療方針の決定には使用しないでください。</footer><script type="module" src="./app.js?v=20261222b"></script></body></html>
